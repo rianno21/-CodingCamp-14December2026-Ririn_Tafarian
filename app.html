@@ -3,190 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test Web Menu Kalkulator</title>
+  <title>My App (React + Tailwind)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy:    '#2c3e50',
+            'navy-dark': '#1a252f',
+            slate:   '#34495e',
+            orange:  '#e67e22',
+            green:   '#27ae60',
+            red:     '#c0392b',
+            gray:    '#7f8c8d',
+          }
+        }
+      }
+    }
+  </script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f2f5;
-      min-height: 100vh;
-    }
-
-    /* NAV */
-    nav {
-      background: #2c3e50;
-      padding: 0 2rem;
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    nav a {
-      color: #ccc;
-      text-decoration: none;
-      padding: 1rem 1.2rem;
-      display: inline-block;
-      transition: background 0.2s, color 0.2s;
-      cursor: pointer;
-    }
-
-    nav a:hover,
-    nav a.active {
-      background: #1a252f;
-      color: #fff;
-    }
-
-    /* PAGES */
-    .page {
-      display: none;
-      padding: 3rem 2rem;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    /* HOME */
-    #home {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      min-height: calc(100vh - 50px);
-    }
-
-    #home.active {
-      display: flex;
-    }
-
-    #home h1 {
-      font-size: 3rem;
-      color: #2c3e50;
-      letter-spacing: 2px;
-    }
-
-    /* CALCULATOR */
-    #calculator {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      min-height: calc(100vh - 50px);
-    }
-
-    #calculator.active {
-      display: flex;
-    }
-
-    .calc {
-      background: #2c3e50;
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-      width: 320px;
-    }
-
-    .calc-display {
-      background: #1a252f;
-      border-radius: 10px;
-      padding: 1rem 1.2rem;
-      margin-bottom: 1rem;
-      text-align: right;
-    }
-
-    .calc-display .expression {
-      color: #7f8c8d;
-      font-size: 0.85rem;
-      min-height: 1.2rem;
-      word-break: break-all;
-    }
-
-    .calc-display .result {
-      color: #ecf0f1;
-      font-size: 2.2rem;
-      font-weight: 300;
-      word-break: break-all;
-    }
-
-    .calc-buttons {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.6rem;
-    }
-
-    .btn {
-      padding: 1rem;
-      border: none;
-      border-radius: 10px;
-      font-size: 1.1rem;
-      cursor: pointer;
-      transition: transform 0.1s, filter 0.1s;
-    }
-
-    .btn:active {
-      transform: scale(0.93);
-    }
-
-    .btn-num {
-      background: #34495e;
-      color: #ecf0f1;
-    }
-
-    .btn-num:hover {
-      filter: brightness(1.2);
-    }
-
-    .btn-op {
-      background: #e67e22;
-      color: #fff;
-    }
-
-    .btn-op:hover {
-      filter: brightness(1.15);
-    }
-
-    .btn-eq {
-      background: #27ae60;
-      color: #fff;
-    }
-
-    .btn-eq:hover {
-      filter: brightness(1.15);
-    }
-
-    .btn-clear {
-      background: #c0392b;
-      color: #fff;
-    }
-
-    .btn-clear:hover {
-      filter: brightness(1.15);
-    }
-
-    .btn-util {
-      background: #7f8c8d;
-      color: #fff;
-    }
-
-    .btn-util:hover {
-      filter: brightness(1.15);
-    }
-
-    .span-two {
-      grid-column: span 2;
-    }
-  </style>
 </head>
-<body>
+<body class="bg-[#f0f2f5] min-h-screen font-['Segoe_UI',sans-serif]">
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useCallback } = React;
+    const { useState } = React;
 
     // ── Calculator Component ─────────────────────────────────
     function Calculator() {
@@ -212,92 +56,12 @@
         });
       };
 
-      // useCallback so we can call it both from buttons and from calculate()
-      const inputOp = useCallback((op, curVal, prevVal, opVal, fsVal) => {
-        // when called from button, we receive state via closure
-        setCurrent(curCurrent => {
-          setPrevious(curPrevious => {
-            setOperator(curOperator => {
-              setFreshStart(curFreshStart => {
-                // chained operation: calculate first
-                if (curOperator && !curFreshStart) {
-                  const a = parseFloat(curPrevious);
-                  const b = parseFloat(curCurrent);
-                  let res;
-                  switch (curOperator) {
-                    case '+': res = a + b; break;
-                    case '-': res = a - b; break;
-                    case '*': res = a * b; break;
-                    case '/': res = b !== 0 ? a / b : 'Error'; break;
-                  }
-                  const result = res === 'Error' ? 'Error' : String(parseFloat(res.toFixed(10)));
-                  setExpression(result + ' ' + SYM[op]);
-                  setPrevious(result);
-                  setCurrent(result);
-                } else {
-                  setExpression(curCurrent + ' ' + SYM[op]);
-                  setPrevious(curCurrent);
-                }
-                return true; // freshStart
-              });
-              return op;
-            });
-            return curPrevious; // will be overwritten inside
-          });
-          return curCurrent;
-        });
-      }, []);
-
-      const calculate = () => {
-        setOperator(curOperator => {
-          if (!curOperator) return curOperator;
-          setPrevious(curPrevious => {
-            if (!curPrevious) return curPrevious;
-            setCurrent(curCurrent => {
-              const a = parseFloat(curPrevious);
-              const b = parseFloat(curCurrent);
-              let res;
-              switch (curOperator) {
-                case '+': res = a + b; break;
-                case '-': res = a - b; break;
-                case '*': res = a * b; break;
-                case '/': res = b !== 0 ? a / b : 'Error'; break;
-              }
-              const result = res === 'Error' ? 'Error' : String(parseFloat(res.toFixed(10)));
-              setExpression(curPrevious + ' ' + SYM[curOperator] + ' ' + curCurrent + ' =');
-              setFreshStart(true);
-              return result;
-            });
-            return '';
-          });
-          return null;
-        });
-      };
-
-      const clearAll = () => {
-        setCurrent('0');
-        setPrevious('');
-        setOperator(null);
-        setFreshStart(false);
-        setExpression('');
-      };
-
-      const toggleSign = () => {
-        setCurrent(prev => String(parseFloat(prev) * -1));
-      };
-
-      const percent = () => {
-        setCurrent(prev => String(parseFloat(prev) / 100));
-      };
-
-      // Simplified op handler that works directly with React state
       const handleOp = (op) => {
         setFreshStart(fs => {
           setOperator(curOp => {
             setPrevious(curPrev => {
               setCurrent(curCur => {
                 if (curOp && !fs) {
-                  // chained: compute first
                   const a = parseFloat(curPrev);
                   const b = parseFloat(curCur);
                   let res;
@@ -351,37 +115,55 @@
         });
       };
 
+      const clearAll = () => {
+        setCurrent('0'); setPrevious(''); setOperator(null);
+        setFreshStart(false); setExpression('');
+      };
+
+      const toggleSign = () => setCurrent(prev => String(parseFloat(prev) * -1));
+      const percent    = () => setCurrent(prev => String(parseFloat(prev) / 100));
+
+      // shared button base
+      const base = "p-4 rounded-xl text-[1.1rem] cursor-pointer border-none transition-transform duration-100 active:scale-95";
+
       return (
-        <div className="calc">
-          <div className="calc-display">
-            <div className="expression">{expression}</div>
-            <div className="result">{current}</div>
+        <div className="bg-[#2c3e50] rounded-2xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.3)] w-80">
+          {/* Display */}
+          <div className="bg-[#1a252f] rounded-xl px-5 py-4 mb-4 text-right">
+            <div className="text-[#7f8c8d] text-sm min-h-[1.2rem] break-all">
+              {expression || '\u00A0'}
+            </div>
+            <div className="text-[#ecf0f1] text-[2.2rem] font-light break-all">
+              {current}
+            </div>
           </div>
-          <div className="calc-buttons">
+
+          {/* Buttons */}
+          <div className="grid grid-cols-4 gap-2.5">
             {/* Row 1 */}
-            <button className="btn btn-clear" onClick={clearAll}>AC</button>
-            <button className="btn btn-util"  onClick={toggleSign}>+/-</button>
-            <button className="btn btn-util"  onClick={percent}>%</button>
-            <button className="btn btn-op"    onClick={() => handleOp('/')}>÷</button>
+            <button className={`${base} bg-[#c0392b] text-white hover:brightness-110`} onClick={clearAll}>AC</button>
+            <button className={`${base} bg-[#7f8c8d] text-white hover:brightness-110`} onClick={toggleSign}>+/-</button>
+            <button className={`${base} bg-[#7f8c8d] text-white hover:brightness-110`} onClick={percent}>%</button>
+            <button className={`${base} bg-[#e67e22] text-white hover:brightness-110`} onClick={() => handleOp('/')}>÷</button>
             {/* Row 2 */}
-            <button className="btn btn-num"   onClick={() => inputNum('7')}>7</button>
-            <button className="btn btn-num"   onClick={() => inputNum('8')}>8</button>
-            <button className="btn btn-num"   onClick={() => inputNum('9')}>9</button>
-            <button className="btn btn-op"    onClick={() => handleOp('*')}>×</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('7')}>7</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('8')}>8</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('9')}>9</button>
+            <button className={`${base} bg-[#e67e22] text-white hover:brightness-110`}     onClick={() => handleOp('*')}>×</button>
             {/* Row 3 */}
-            <button className="btn btn-num"   onClick={() => inputNum('4')}>4</button>
-            <button className="btn btn-num"   onClick={() => inputNum('5')}>5</button>
-            <button className="btn btn-num"   onClick={() => inputNum('6')}>6</button>
-            <button className="btn btn-op"    onClick={() => handleOp('-')}>−</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('4')}>4</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('5')}>5</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('6')}>6</button>
+            <button className={`${base} bg-[#e67e22] text-white hover:brightness-110`}     onClick={() => handleOp('-')}>−</button>
             {/* Row 4 */}
-            <button className="btn btn-num"   onClick={() => inputNum('1')}>1</button>
-            <button className="btn btn-num"   onClick={() => inputNum('2')}>2</button>
-            <button className="btn btn-num"   onClick={() => inputNum('3')}>3</button>
-            <button className="btn btn-op"    onClick={() => handleOp('+')}>+</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('1')}>1</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('2')}>2</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={() => inputNum('3')}>3</button>
+            <button className={`${base} bg-[#e67e22] text-white hover:brightness-110`}     onClick={() => handleOp('+')}>+</button>
             {/* Row 5 */}
-            <button className="btn btn-num span-two" onClick={() => inputNum('0')}>0</button>
-            <button className="btn btn-num"   onClick={inputDot}>.</button>
-            <button className="btn btn-eq"    onClick={handleCalculate}>=</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125 col-span-2`} onClick={() => inputNum('0')}>0</button>
+            <button className={`${base} bg-[#34495e] text-[#ecf0f1] hover:brightness-125`} onClick={inputDot}>.</button>
+            <button className={`${base} bg-[#27ae60] text-white hover:brightness-110`}     onClick={handleCalculate}>=</button>
           </div>
         </div>
       );
@@ -389,21 +171,28 @@
 
     // ── Home Component ───────────────────────────────────────
     function Home() {
-      return <h1>Hello World</h1>;
+      return (
+        <h1 className="text-5xl text-[#2c3e50] tracking-widest">
+          Hello World
+        </h1>
+      );
     }
 
     // ── Nav Component ────────────────────────────────────────
     function Nav({ activePage, onNavigate }) {
+      const linkBase   = "text-[#ccc] no-underline px-5 py-4 inline-block transition-colors duration-200 cursor-pointer hover:bg-[#1a252f] hover:text-white";
+      const linkActive = "bg-[#1a252f] !text-white";
+
       return (
-        <nav>
+        <nav className="bg-[#2c3e50] px-8 flex gap-2">
           <a
-            className={activePage === 'home' ? 'active' : ''}
+            className={`${linkBase} ${activePage === 'home' ? linkActive : ''}`}
             onClick={() => onNavigate('home')}
           >
             Home
           </a>
           <a
-            className={activePage === 'calculator' ? 'active' : ''}
+            className={`${linkBase} ${activePage === 'calculator' ? linkActive : ''}`}
             onClick={() => onNavigate('calculator')}
           >
             Kalkulator
@@ -420,11 +209,13 @@
         <>
           <Nav activePage={activePage} onNavigate={setActivePage} />
 
-          <div id="home" className={`page ${activePage === 'home' ? 'active' : ''}`}>
+          {/* Home page */}
+          <div className={`${activePage === 'home' ? 'flex' : 'hidden'} items-center justify-center min-h-[calc(100vh-56px)]`}>
             <Home />
           </div>
 
-          <div id="calculator" className={`page ${activePage === 'calculator' ? 'active' : ''}`}>
+          {/* Calculator page */}
+          <div className={`${activePage === 'calculator' ? 'flex' : 'hidden'} items-center justify-center min-h-[calc(100vh-56px)]`}>
             <Calculator />
           </div>
         </>
