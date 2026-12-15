@@ -1,0 +1,559 @@
+/* =============================================
+   NEW TAB DASHBOARD — style.css
+   ============================================= */
+
+/* ── Reset ────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ── Design tokens — dark (default) ──────── */
+:root {
+  --bg-from:      #3b2f8f;
+  --bg-to:        #6b3fa0;
+  --surface:      #ffffff;
+  --surface-2:    #f1f5f9;
+  --border:       #e2e8f0;
+  --accent:       #5b5ef4;
+  --accent-hover: #4344d4;
+  --danger:       #ef4444;
+  --danger-hover: #dc2626;
+  --success:      #22c55e;
+  --text:         #1e293b;
+  --text-muted:   #64748b;
+  --text-light:   #94a3b8;
+  --radius:       16px;
+  --radius-sm:    8px;
+  --shadow:       0 4px 20px rgba(0, 0, 0, 0.12);
+  --transition:   0.18s ease;
+}
+
+/* ── Design tokens — dark mode ────────────── */
+[data-theme="dark"] {
+  --bg-from:      #0f0c29;
+  --bg-to:        #302b63;
+  --surface:      #1e293b;
+  --surface-2:    #334155;
+  --border:       #475569;
+  --accent:       #6366f1;
+  --accent-hover: #818cf8;
+  --danger:       #ef4444;
+  --danger-hover: #f87171;
+  --success:      #22c55e;
+  --text:         #f1f5f9;
+  --text-muted:   #94a3b8;
+  --text-light:   #64748b;
+  --shadow:       0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Base ─────────────────────────────────── */
+html { height: 100%; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--bg-from), var(--bg-to));
+  min-height: 100vh;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem 2rem;
+  transition: background 0.4s ease;
+}
+
+/* ── Theme toggle ─────────────────────────── */
+#theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow var(--transition);
+}
+
+#theme-toggle:hover  { box-shadow: 0 0 0 3px rgba(99,102,241,0.3); }
+#theme-toggle:active { transform: scale(0.9); }
+
+/* ── Card base ────────────────────────────── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.6rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Greeting card ────────────────────────── */
+#greeting-section {
+  text-align: center;
+  padding: 1rem 1rem 0.75rem;
+}
+
+#time {
+  font-size: 3.8rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+#date {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+#greeting {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── Main grid ────────────────────────────── */
+#grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+/* Left column: timer top, links bottom */
+#timer-section  { grid-column: 1; grid-row: 1; }
+#links-section  { grid-column: 1; grid-row: 2; }
+
+/* Right column: todo starts at row 1, grows with content */
+#todo-section   {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: var(--timer-card-height, auto);
+}
+
+/* ── Focus Timer ──────────────────────────── */
+#timer-section {
+  align-items: center;
+  text-align: center;
+}
+
+#timer-display {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 3px;
+  line-height: 1;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+
+.ring-svg {
+  width: 130px;
+  height: 130px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 7;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 440;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s;
+}
+
+.ring-fill.done { stroke: var(--success); }
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+#timer-display {
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+#timer-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.5rem;
+  width: 50%;
+}
+
+.timer-controls .btn {
+  flex: 1;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.3rem;
+  white-space: nowrap;
+}
+
+/* ── Buttons ──────────────────────────────── */
+.btn {
+  padding: 0.52rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--transition), transform var(--transition);
+  white-space: nowrap;
+}
+
+.btn:active  { transform: scale(0.95); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover:not(:disabled) { filter: brightness(0.96); }
+
+[data-theme="dark"] .btn-secondary:hover:not(:disabled) { filter: brightness(1.2); }
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+.btn-sm { padding: 0.42rem 0.9rem; font-size: 0.82rem; }
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  line-height: 1;
+  transition: color var(--transition), background var(--transition);
+}
+
+.btn-icon:hover        { color: var(--text); background: var(--surface-2); }
+.btn-icon.delete:hover { color: var(--danger); }
+
+/* ── To-Do List ───────────────────────────── */
+.todo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sort-controls {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.btn-sort {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.22rem 0.5rem;
+  cursor: pointer;
+  letter-spacing: 0.4px;
+  transition: color var(--transition), background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+
+.btn-sort:hover         { color: var(--text); border-color: var(--accent); }
+.btn-sort.active        { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.row-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.row-input input,
+.links-add-row input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 0.52rem 0.85rem;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color var(--transition);
+  width: 100%;
+}
+
+.row-input input::placeholder,
+.links-add-row input::placeholder { color: var(--text-light); }
+
+.row-input input:focus,
+.links-add-row input:focus { border-color: var(--accent); }
+
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.todo-list::-webkit-scrollbar       { width: 4px; }
+.todo-list::-webkit-scrollbar-track { background: transparent; }
+.todo-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  transition: border-color var(--transition);
+}
+
+.todo-item:hover { border-color: var(--border); }
+
+.todo-item input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.todo-item .task-text {
+  flex: 1;
+  font-size: 0.88rem;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.todo-item.done .task-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.todo-item .edit-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+/* Delete button in todo — solid red pill */
+.todo-item .btn-delete {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition), transform var(--transition);
+}
+.todo-item .btn-delete:hover  { background: var(--danger-hover); }
+.todo-item .btn-delete:active { transform: scale(0.93); }
+
+.todo-empty,
+.links-empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  padding: 1.2rem 0;
+}
+
+/* ── Quick Links ──────────────────────────── */
+.links-add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.links-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Link buttons — solid accent pill with ✕ */
+.link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.35);
+  transition: filter var(--transition);
+}
+
+.link-chip:hover { filter: brightness(1.1); }
+
+.link-chip a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.42rem 0.8rem 0.42rem 0.9rem;
+  white-space: nowrap;
+}
+
+.link-chip a img.favicon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.link-chip .btn-remove {
+  background: rgba(0,0,0,0.2);
+  border: none;
+  color: rgba(255,255,255,0.85);
+  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 0.42rem 0.55rem;
+  display: flex;
+  align-items: center;
+  transition: background var(--transition);
+}
+
+.link-chip .btn-remove:hover { background: rgba(0,0,0,0.38); color: #fff; }
+
+/* ── Responsive ───────────────────────────── */
+@media (max-width: 720px) {
+  #grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  #timer-section  { grid-column: 1; grid-row: auto; }
+  #todo-section   { grid-column: 1; grid-row: auto; }
+  #links-section  { grid-column: 1; grid-row: auto; }
+}
+
+@media (max-width: 480px) {
+  body { padding: 1rem; }
+  #time { font-size: 2.8rem; }
+  #greeting { font-size: 1.2rem; }
+}
+
+/* ── Toast notification ───────────────────── */
+#toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 999;
+  pointer-events: none;
+}
+
+.toast {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #475569;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1.1rem;
+  font-size: 0.88rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: toast-in 0.25s ease forwards, toast-out 0.3s ease 2.7s forwards;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .toast,
+:root .toast {
+  background: #fff;
+  color: #1e293b;
+  border-color: #e2e8f0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+@keyframes toast-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(6px); }
+}
+
+/* ── Input shake animation ────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.input-error {
+  border-color: var(--danger) !important;
+  animation: shake 0.4s ease;
+}
