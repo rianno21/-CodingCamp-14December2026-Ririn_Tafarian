@@ -11,8 +11,8 @@
 
 /* ── Design Tokens — Light (default) ────────── */
 :root {
-  --bg-from:      #3b2f8f;
-  --bg-to:        #6b3fa0;
+  --bg-from:      #5746f2;
+  --bg-to:        #d6d4ef;
   --surface:      #ffffff;
   --surface-2:    #f1f5f9;
   --border:       #e2e8f0;
