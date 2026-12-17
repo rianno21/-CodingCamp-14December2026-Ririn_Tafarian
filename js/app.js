@@ -4,22 +4,22 @@
 
 'use strict';
 
-// ── 0. THEME ────────────────────────────────────────────────
-
+/* ─────────────────────────────────────────────
+   0. THEME
+───────────────────────────────────────────── */
 const THEME_KEY = 'dashboard_theme';
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
-  document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
-  document.getElementById('theme-toggle').title =
-    theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  const btn = document.getElementById('theme-toggle');
+  btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 }
 
 function initTheme() {
-  const saved = localStorage.getItem(THEME_KEY);
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved || (prefersDark ? 'dark' : 'light');
-  applyTheme(theme);
+  const saved      = localStorage.getItem(THEME_KEY);
+  const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (preferDark ? 'dark' : 'light'));
 }
 
 document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -32,55 +32,45 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
 initTheme();
 
 
-// ── UTILITIES ───────────────────────────────────────────────
-
-let toastTimer = null;
-
+/* ─────────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────────── */
 function showToast(message) {
   const container = document.getElementById('toast-container');
-
-  const toast = document.createElement('div');
+  const toast     = document.createElement('div');
   toast.className   = 'toast';
   toast.textContent = '⚠️ ' + message;
   container.appendChild(toast);
-
-  // Remove after animation (3s total: 2.7s display + 0.3s fade)
   setTimeout(() => toast.remove(), 3000);
 }
 
-function shakeInput(inputEl) {
-  inputEl.classList.remove('input-error');
-  // Force reflow so animation restarts if triggered again quickly
-  void inputEl.offsetWidth;
-  inputEl.classList.add('input-error');
-  inputEl.addEventListener('animationend', () => {
-    inputEl.classList.remove('input-error');
-  }, { once: true });
+function shakeInput(el) {
+  el.classList.remove('input-error');
+  void el.offsetWidth; // force reflow
+  el.classList.add('input-error');
+  el.addEventListener('animationend', () => el.classList.remove('input-error'), { once: true });
 }
 
 
-// ── 1. GREETING & CLOCK ─────────────────────────────────────
-
+/* ─────────────────────────────────────────────
+   1. CLOCK & GREETING
+───────────────────────────────────────────── */
 function updateClock() {
   const now = new Date();
-
-  // Time HH:MM:SS
-  const h = String(now.getHours()).padStart(2, '0');
-  const m = String(now.getMinutes()).padStart(2, '0');
-  const s = String(now.getSeconds()).padStart(2, '0');
+  const h   = String(now.getHours()).padStart(2, '0');
+  const m   = String(now.getMinutes()).padStart(2, '0');
+  const s   = String(now.getSeconds()).padStart(2, '0');
   document.getElementById('time').textContent = `${h}:${m}:${s}`;
 
-  // Date — Day, DD Month YYYY
   const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const MONTHS = ['January','February','March','April','May','June',
                   'July','August','September','October','November','December'];
   document.getElementById('date').textContent =
     `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
 
-  // Greeting based on hour
   const hour = now.getHours();
   let greet;
-  if (hour >= 5  && hour < 12) greet = 'Good Morning ☀️';
+  if      (hour >= 5  && hour < 12) greet = 'Good Morning ☀️';
   else if (hour >= 12 && hour < 17) greet = 'Good Afternoon 🌤️';
   else if (hour >= 17 && hour < 21) greet = 'Good Evening 🌆';
   else                              greet = 'Good Night 🌙';
@@ -91,13 +81,13 @@ setInterval(updateClock, 1000);
 updateClock();
 
 
-// ── 2. FOCUS TIMER ──────────────────────────────────────────
-
-const TOTAL_SECONDS = 25 * 60;
-
-let timerRemaining = TOTAL_SECONDS;
-let timerInterval  = null;
-let timerRunning   = false;
+/* ─────────────────────────────────────────────
+   2. FOCUS TIMER
+───────────────────────────────────────────── */
+const TOTAL_SECONDS  = 25 * 60;
+let   timerRemaining = TOTAL_SECONDS;
+let   timerInterval  = null;
+let   timerRunning   = false;
 
 const elDisplay  = document.getElementById('timer-display');
 const elLabel    = document.getElementById('timer-label');
@@ -113,10 +103,10 @@ function renderTimer() {
 
 function startTimer() {
   if (timerRunning || timerRemaining === 0) return;
-  timerRunning = true;
-  elLabel.textContent   = 'FOCUS';
-  elBtnStart.disabled   = true;
-  elBtnStop.disabled    = false;
+  timerRunning        = true;
+  elLabel.textContent = 'FOCUS';
+  elBtnStart.disabled = true;
+  elBtnStop.disabled  = false;
 
   timerInterval = setInterval(() => {
     timerRemaining--;
@@ -154,16 +144,16 @@ function resetTimer() {
 }
 
 elBtnStart.addEventListener('click', startTimer);
-elBtnStop.addEventListener('click', stopTimer);
+elBtnStop.addEventListener('click',  stopTimer);
 elBtnReset.addEventListener('click', resetTimer);
-
 renderTimer();
 
 
-// ── 3. TO-DO LIST ───────────────────────────────────────────
-
-const TODO_KEY  = 'dashboard_todos';
-let   todoSort  = null; // null | 'az' | 'za' | 'donelast'
+/* ─────────────────────────────────────────────
+   3. TO-DO LIST
+───────────────────────────────────────────── */
+const TODO_KEY = 'dashboard_todos';
+let   todoSort = null; // null | 'az' | 'za' | 'donelast'
 
 function loadTodos() {
   try { return JSON.parse(localStorage.getItem(TODO_KEY)) || []; }
@@ -176,22 +166,16 @@ function saveTodos(todos) {
 
 function getSortedTodos(todos) {
   const copy = todos.map((t, i) => ({ ...t, _orig: i }));
-  if (todoSort === 'az') {
-    copy.sort((a, b) => a.text.localeCompare(b.text, undefined, { sensitivity: 'base' }));
-  } else if (todoSort === 'za') {
-    copy.sort((a, b) => b.text.localeCompare(a.text, undefined, { sensitivity: 'base' }));
-  } else if (todoSort === 'donelast') {
-    copy.sort((a, b) => Number(a.done) - Number(b.done));
-  }
+  if      (todoSort === 'az')       copy.sort((a, b) => a.text.localeCompare(b.text, undefined, { sensitivity: 'base' }));
+  else if (todoSort === 'za')       copy.sort((a, b) => b.text.localeCompare(a.text, undefined, { sensitivity: 'base' }));
+  else if (todoSort === 'donelast') copy.sort((a, b) => Number(a.done) - Number(b.done));
   return copy;
 }
 
-function updateSortButtons() {
-  document.querySelectorAll('.btn-sort').forEach(btn => btn.classList.remove('active'));
-  if (todoSort) {
-    const map = { az: 'sort-az', za: 'sort-za', donelast: 'sort-donelast' };
-    document.getElementById(map[todoSort])?.classList.add('active');
-  }
+function updateTodoSortButtons() {
+  document.querySelectorAll('#todo-section .btn-sort').forEach(btn => btn.classList.remove('active'));
+  const map = { az: 'todo-sort-az', za: 'todo-sort-za', donelast: 'todo-sort-donelast' };
+  if (todoSort && map[todoSort]) document.getElementById(map[todoSort]).classList.add('active');
 }
 
 function renderTodos() {
@@ -200,32 +184,30 @@ function renderTodos() {
   list.innerHTML = '';
 
   if (todos.length === 0) {
-    list.innerHTML = '<li class="todo-empty">No tasks yet. Add one above!</li>';
+    list.innerHTML = '<li class="list-empty">No tasks yet. Add one above!</li>';
     return;
   }
 
-  const sorted = getSortedTodos(todos);
-
-  sorted.forEach((todo) => {
-    const idx = todo._orig; // real index in storage
+  getSortedTodos(todos).forEach((todo) => {
+    const idx = todo._orig;
     const li  = document.createElement('li');
     li.className = 'todo-item' + (todo.done ? ' done' : '');
 
     // Checkbox
-    const cb    = document.createElement('input');
-    cb.type     = 'checkbox';
-    cb.checked  = todo.done;
+    const cb   = document.createElement('input');
+    cb.type    = 'checkbox';
+    cb.checked = todo.done;
     cb.addEventListener('change', () => {
-      const t = loadTodos();
+      const t     = loadTodos();
       t[idx].done = !t[idx].done;
       saveTodos(t);
       renderTodos();
     });
 
     // Text
-    const span = document.createElement('span');
-    span.className   = 'task-text';
-    span.textContent = todo.text;
+    const span         = document.createElement('span');
+    span.className     = 'task-text';
+    span.textContent   = todo.text;
 
     // Edit button
     const editBtn       = document.createElement('button');
@@ -250,19 +232,10 @@ function renderTodos() {
   });
 }
 
-// Sort button listeners
-['az', 'za', 'donelast'].forEach(key => {
-  document.getElementById(`sort-${key}`).addEventListener('click', () => {
-    todoSort = todoSort === key ? null : key; // toggle off if already active
-    updateSortButtons();
-    renderTodos();
-  });
-});
-
 function startEditTodo(idx, li, span) {
-  const input       = document.createElement('input');
-  input.className   = 'edit-input';
-  input.value       = span.textContent;
+  const input     = document.createElement('input');
+  input.className = 'edit-input';
+  input.value     = span.textContent;
   li.replaceChild(input, span);
   input.focus();
   input.select();
@@ -270,13 +243,11 @@ function startEditTodo(idx, li, span) {
   function commit() {
     const val = input.value.trim();
     if (val) {
-      const t     = loadTodos();
-      // Check duplicate on edit (exclude current item)
+      const t         = loadTodos();
       const duplicate = t.some((item, i) => i !== idx && item.text.toLowerCase() === val.toLowerCase());
       if (duplicate) {
         showToast(`"${val}" already exists in your tasks`);
-        input.classList.add('input-error');
-        input.addEventListener('animationend', () => input.classList.remove('input-error'), { once: true });
+        shakeInput(input);
         return;
       }
       t[idx].text = val;
@@ -285,7 +256,7 @@ function startEditTodo(idx, li, span) {
     renderTodos();
   }
 
-  input.addEventListener('blur',    commit);
+  input.addEventListener('blur', commit);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter')  { input.removeEventListener('blur', commit); commit(); }
     if (e.key === 'Escape') { input.removeEventListener('blur', commit); renderTodos(); }
@@ -295,9 +266,9 @@ function startEditTodo(idx, li, span) {
 function addTodo() {
   const input = document.getElementById('todo-input');
   const text  = input.value.trim();
-  if (!text) return;
+  if (!text) { shakeInput(input); return; }
 
-  const t = loadTodos();
+  const t         = loadTodos();
   const duplicate = t.some(item => item.text.toLowerCase() === text.toLowerCase());
   if (duplicate) {
     showToast(`"${text}" already exists in your tasks`);
@@ -311,28 +282,26 @@ function addTodo() {
   renderTodos();
 }
 
-document.getElementById('todo-input').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') addTodo();
+// Sort button listeners — Todo
+['az', 'za', 'donelast'].forEach(key => {
+  document.getElementById(`todo-sort-${key}`).addEventListener('click', () => {
+    todoSort = todoSort === key ? null : key;
+    updateTodoSortButtons();
+    renderTodos();
+  });
 });
+
+document.getElementById('todo-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTodo(); });
 document.getElementById('btn-add-todo').addEventListener('click', addTodo);
 
 renderTodos();
 
-// Match todo card min-height to timer card height
-function syncTodoHeight() {
-  const timerCard = document.getElementById('timer-section');
-  const todoCard  = document.getElementById('todo-section');
-  if (!timerCard || !todoCard) return;
-  todoCard.style.minHeight = timerCard.getBoundingClientRect().height + 'px';
-}
 
-requestAnimationFrame(() => { requestAnimationFrame(syncTodoHeight); });
-window.addEventListener('resize', syncTodoHeight);
-
-
-// ── 4. QUICK LINKS ──────────────────────────────────────────
-
+/* ─────────────────────────────────────────────
+   4. QUICK LINKS
+───────────────────────────────────────────── */
 const LINKS_KEY = 'dashboard_links';
+let   linkSort  = null; // null | 'az' | 'za'
 
 function loadLinks() {
   try { return JSON.parse(localStorage.getItem(LINKS_KEY)) || []; }
@@ -344,19 +313,27 @@ function saveLinks(links) {
 }
 
 function normalizeUrl(url) {
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    return 'https://' + url;
-  }
-  return url;
+  return url.startsWith('http://') || url.startsWith('https://') ? url : 'https://' + url;
 }
 
 function getFavicon(url) {
   try {
     const origin = new URL(url).origin;
     return `https://www.google.com/s2/favicons?sz=16&domain=${origin}`;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
+}
+
+function getSortedLinks(links) {
+  const copy = links.map((l, i) => ({ ...l, _orig: i }));
+  if      (linkSort === 'az') copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  else if (linkSort === 'za') copy.sort((a, b) => b.name.localeCompare(a.name, undefined, { sensitivity: 'base' }));
+  return copy;
+}
+
+function updateLinkSortButtons() {
+  document.querySelectorAll('#links-section .btn-sort').forEach(btn => btn.classList.remove('active'));
+  const map = { az: 'link-sort-az', za: 'link-sort-za' };
+  if (linkSort && map[linkSort]) document.getElementById(map[linkSort]).classList.add('active');
 }
 
 function renderLinks() {
@@ -365,11 +342,12 @@ function renderLinks() {
   grid.innerHTML = '';
 
   if (links.length === 0) {
-    grid.innerHTML = '<p class="links-empty">No links yet. Add one above!</p>';
+    grid.innerHTML = '<p class="list-empty">No links yet. Add one above!</p>';
     return;
   }
 
-  links.forEach((link, idx) => {
+  getSortedLinks(links).forEach((link) => {
+    const idx  = link._orig;
     const chip = document.createElement('div');
     chip.className = 'link-chip';
 
@@ -393,10 +371,10 @@ function renderLinks() {
     label.textContent = link.name || link.url;
     a.appendChild(label);
 
-    const delBtn        = document.createElement('button');
-    delBtn.className    = 'btn-remove';
-    delBtn.title        = 'Remove';
-    delBtn.textContent  = '✕';
+    const delBtn       = document.createElement('button');
+    delBtn.className   = 'btn-remove';
+    delBtn.title       = 'Remove';
+    delBtn.textContent = '✕';
     delBtn.addEventListener('click', (e) => {
       e.preventDefault();
       const l = loadLinks();
@@ -414,12 +392,11 @@ function addLink() {
   const nameInput = document.getElementById('link-name');
   const urlInput  = document.getElementById('link-url');
   const url       = urlInput.value.trim();
-  if (!url) return;
+  if (!url) { shakeInput(urlInput); return; }
 
   const normalized = normalizeUrl(url);
-  const l = loadLinks();
-
-  const duplicate = l.some(item => item.url.toLowerCase() === normalized.toLowerCase());
+  const l          = loadLinks();
+  const duplicate  = l.some(item => item.url.toLowerCase() === normalized.toLowerCase());
   if (duplicate) {
     showToast(`"${normalized}" is already in your Quick Links`);
     shakeInput(urlInput);
@@ -428,15 +405,21 @@ function addLink() {
 
   l.push({ name: nameInput.value.trim() || url, url: normalized });
   saveLinks(l);
-
   nameInput.value = '';
   urlInput.value  = '';
   renderLinks();
 }
 
-document.getElementById('btn-add-link').addEventListener('click', addLink);
-document.getElementById('link-url').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') addLink();
+// Sort button listeners — Links
+['az', 'za'].forEach(key => {
+  document.getElementById(`link-sort-${key}`).addEventListener('click', () => {
+    linkSort = linkSort === key ? null : key;
+    updateLinkSortButtons();
+    renderLinks();
+  });
 });
+
+document.getElementById('btn-add-link').addEventListener('click', addLink);
+document.getElementById('link-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') addLink(); });
 
 renderLinks();

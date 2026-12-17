@@ -1,0 +1,36 @@
+created_with: Kiro IDE
+kiro_url: https://kiro.dev
+created_at: 2026-12-17
+
+project:
+  name: New Tab Dashboard
+  repo: revo
+  type: static-web-app
+
+stack:
+  - HTML
+  - CSS
+  - Vanilla JavaScript
+
+files:
+  index.html:       App shell and markup
+  css/style.css:    Design tokens and all component styles (1 file)
+  js/app.js:        All runtime logic (1 file)
+  requirements.md:  Functional and non-functional requirements
+  design.md:        Architecture and module design
+  tasks.md:         Task tracker
+
+storage:
+  engine: localStorage
+  keys:
+    dashboard_theme:  active theme — "light" or "dark"
+    dashboard_todos:  array of { text: string, done: boolean }
+    dashboard_links:  array of { name: string, url: string }
+
+constraints:
+  no_build_step: true
+  no_framework: true
+  no_backend: true
+  offline_capable: true
+  css_files: 1
+  js_files: 1
