@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Theme toggle -->
+  <button id="theme-toggle" title="Toggle light / dark mode" aria-label="Toggle theme">🌙</button>
+
+  <!-- ── GREETING ───────────────────────────────────────── -->
+  <div class="card" id="greeting-section">
+    <div id="time">00:00:00</div>
+    <div id="date">Monday, 1 January 2025</div>
+    <div id="greeting">Good Morning ☀️</div>
+  </div>
+
+  <!-- ── MAIN GRID ──────────────────────────────────────── -->
+  <div id="grid">
+
+    <!-- Col 1 Row 1 — Focus Timer -->
+    <section class="card" id="timer-section">
+      <h2>Focus Timer</h2>
+      <div id="timer-display">25:00</div>
+      <span id="timer-label">READY</span>
+      <div class="timer-controls">
+        <button class="btn btn-primary"   id="btn-start">Start</button>
+        <button class="btn btn-secondary" id="btn-stop" disabled>Stop</button>
+        <button class="btn btn-secondary" id="btn-reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- Col 2 Row 1+2 — To-Do List -->
+    <section class="card" id="todo-section">
+      <div class="todo-header">
+        <h2>Tasks</h2>
+        <div class="sort-controls">
+          <button class="btn-sort" id="sort-az"       title="Sort A → Z">A↑</button>
+          <button class="btn-sort" id="sort-za"       title="Sort Z → A">Z↓</button>
+          <button class="btn-sort" id="sort-donelast" title="Done items last">✓ last</button>
+        </div>
+      </div>
+
+      <div class="row-input">
+        <input type="text" id="todo-input" placeholder="Add a new task..." maxlength="120">
+        <button class="btn btn-primary btn-sm" id="btn-add-todo">Add</button>
+      </div>
+
+      <ul class="todo-list" id="todo-list"></ul>
+    </section>
+
+    <!-- Col 1 Row 2 — Quick Links -->
+    <section class="card" id="links-section">
+      <h2>Quick Links</h2>
+
+      <div class="links-add-row">
+        <input type="text" id="link-name" placeholder="Link name" maxlength="30">
+        <input type="text" id="link-url"  placeholder="URL">
+        <button class="btn btn-primary btn-sm" id="btn-add-link">Add Link</button>
+      </div>
+
+      <div class="links-grid" id="links-grid"></div>
+    </section>
+
+  </div><!-- /#grid -->
+
+  <script src="js/app.js"></script>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+</body>
+</html>
